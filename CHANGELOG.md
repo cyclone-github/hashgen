@@ -1,3 +1,9 @@
+### v1.3.4; 2026-12-15
+```
+update hashcat v8 modes: -m 40009, 40010, 40013, 40014, 40024, 40027, 40028, 40029, 40030, 40031, 40032, 40034, 40038, 40039, 40072, 40076, 40077
+add hashcat v8 modes: MD6-128 -m 40168, MD6-512 -m 40170, yescrypt -m 36100, gost-yescrypt -m 36200
+remove old hashcat modes: -m 18501, 35900 (retain hashgen named modes: sha1md5sha1, sha256sha1)
+```
 ### v1.3.3; 2026-11-16
 ```
 add mode: SM3 -m 31100

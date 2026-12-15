@@ -87,10 +87,14 @@ v1.3.3; 2026-11-16
 	add mode: HASH160
 	add modes: SHA256d -m 21400, SHA512d -m 21000
 	add modes: SHAKE128-256, SHAKE256-512
+v1.3.4; 2026-12-15
+	update hashcat v8 modes: -m 40009, 40010, 40013, 40014, 40024, 40027, 40028, 40029, 40030, 40031, 40032, 40034, 40038, 40039, 40072, 40076, 40077
+	add hashcat v8 modes: MD6-128 -m 40168, MD6-512 -m 40170, yescrypt -m 36100, gost-yescrypt -m 36200
+	remove old hashcat modes: -m 18501, 35900 (retain hashgen named modes: sha1md5sha1, sha256sha1)
 */
 
 func versionFunc() {
-	fmt.Fprintln(os.Stderr, "hashgen v1.3.3; 2026-11-16\nhttps://github.com/cyclone-github/hashgen")
+	fmt.Fprintln(os.Stderr, "hashgen v1.3.4; 2026-12-15\nhttps://github.com/cyclone-github/hashgen")
 }
 
 // help function
@@ -101,161 +105,161 @@ func helpFunc() {
 		"./hashgen -m bcrypt -cost 8 -w wordlist.txt\n" +
 		"./hashgen -m 10900 -i 2000 -w wordlist.txt\n" +
 		"cat wordlist | ./hashgen -m md5 -hashplain\n" +
-		"\nAll Supported Options:\n-m {mode}\n-w {wordlist input}\n-t {cpu threads}\n-o {wordlist output}\n-b {benchmark mode}\n-cost {bcrypt only; default 10}\n-i {PBKDF2 iterations for 10900-12100; 0 means 1000; invalid with other modes}\n-hashplain {hash:plain output}\n-help {this text}\n-version {version string}\n" +
+		"\nAll Supported Options:\n-m {mode}\n-w {wordlist input}\n-t {cpu threads}\n-o {wordlist output}\n-b {benchmark mode}\n-cost {bcrypt only; default 10}\n-i {PBKDF2 iterations for PBKDF2 modes; 0 means 1000; invalid with other modes}\n-hashplain {hash:plain output}\n-help {this text}\n-version {version string}\n" +
 		"\nIf -w is not specified, defaults to stdin\n" +
 		"If -o is not specified, defaults to stdout\n" +
 		"If -t is not specified, defaults to max available CPU threads\n" +
 		"\nModes:\t\t\tHashcat Mode (notes):\n" +
-		"plaintext/dehex		99999 (decode $HEX[])\n" +
-		"hex			(encode to $HEX[])\n" +
+		"plaintext/dehex\t\t99999 (decode $HEX[])\n" +
+		"hex\t\t\t(encode to $HEX[])\n" +
 		"base32decode\n" +
 		"base32encode\n" +
 		"base58decode\n" +
 		"base58encode\n" +
 		"base64decode\n" +
 		"base64encode\n" +
-		"morsecode		(ITU-R M.1677-1)\n" +
-		"morsedecode		(ITU-R M.1677-1)\n" +
+		"morsecode\t\t(ITU-R M.1677-1)\n" +
+		"morsedecode\t\t(ITU-R M.1677-1)\n" +
 		"\n" +
 		"crc32\n" +
-		"11500			(CRC32 Hashcat format)\n" +
+		"11500\t\t\t(CRC32 digest:initial value format)\n" +
 		"crc64\n" +
 		"\n" +
-		"md4			900\n" +
-		"md5			0\n" +
-		"halfmd5			5100\n" +
-		"md5passsalt		10\n" +
-		"md5saltpass		20\n" +
-		"md5utf16passsalt	30\n" +
-		"md5utf16saltpass	40\n" +
-		"hmacmd5pass		50\n" +
-		"hmacmd5salt		60\n" +
-		"md5utf16le		70\n" +
-		"md5md5			2600\n" +
-		"3500			(md5(md5(md5($pass))))\n" +
-		"4300			(md5(strtoupper(md5($pass))))\n" +
-		"4400			(md5(sha1($pass)))\n" +
-		"32800			(md5(sha1(md5($pass))))\n" +
+		"md4\t\t\t900\n" +
+		"md5\t\t\t0\n" +
+		"halfmd5\t\t\t5100\n" +
+		"md5passsalt\t\t10\n" +
+		"md5saltpass\t\t20\n" +
+		"md5utf16passsalt\t30\n" +
+		"md5utf16saltpass\t40\n" +
+		"hmacmd5pass\t\t50\n" +
+		"hmacmd5salt\t\t60\n" +
+		"md5utf16le\t\t70\n" +
+		"md5md5\t\t\t2600\n" +
+		"3500\t\t\t(md5(md5(md5($pass))))\n" +
+		"4300\t\t\t(md5(strtoupper(md5($pass))))\n" +
+		"4400\t\t\t(md5(sha1($pass)))\n" +
+		"32800\t\t\t(md5(sha1(md5($pass))))\n" +
 		"\n" +
-		"md6128\n" +
+		"md6128\t\t\t40168\n" +
 		"md6224\n" +
-		"md6256			34600\n" +
+		"md6256\t\t\t34600\n" +
 		"md6384\n" +
-		"md6512\n" +
+		"md6512\t\t\t40170\n" +
 		"\n" +
-		"sha1			100\n" +
-		"ldapsha			101 (Netscape LDAP {SHA})\n" +
-		"sha1passsalt		110\n" +
-		"ssha			111 (NSLDAPS SSHA-1)\n" +
-		"sha1saltpass		120\n" +
-		"sha1utf16passsalt	130\n" +
-		"sha1utf16saltpass	140\n" +
-		"hmacsha1pass		150\n" +
-		"hmacsha1salt		160\n" +
-		"sha1utf16le		170\n" +
-		"sha1sha1		4500\n" +
-		"4700			(sha1(md5($pass)))\n" +
-		"18500			(sha1(md5(md5($pass))))\n" +
-		"18501			(sha1(md5(sha1($pass))))\n" +
+		"sha1\t\t\t100\n" +
+		"ldapsha\t\t\t101 (Netscape LDAP {SHA})\n" +
+		"sha1passsalt\t\t110\n" +
+		"ssha\t\t\t111 (NSLDAPS SSHA-1)\n" +
+		"sha1saltpass\t\t120\n" +
+		"sha1utf16passsalt\t130\n" +
+		"sha1utf16saltpass\t140\n" +
+		"hmacsha1pass\t\t150\n" +
+		"hmacsha1salt\t\t160\n" +
+		"sha1utf16le\t\t170\n" +
+		"sha1sha1\t\t4500\n" +
+		"4700\t\t\t(sha1(md5($pass)))\n" +
+		"18500, 40039\t\t(sha1(md5(md5($pass))))\n" +
+		"sha1md5sha1\t\t(sha1(md5(sha1($pass))))\n" +
 		"\n" +
-		"sha224			1300\n" +
-		"sha224passsalt		1310\n" +
-		"sha224saltpass		1320\n" +
-		"34400			(sha224(sha224($pass)))\n" +
-		"34500			(sha224(sha1($pass)))\n" +
-		"sha256			1400\n" +
-		"sha256d			21400 (SHA256(SHA256_bin($pass)))\n" +
-		"sha256passsalt		1410\n" +
-		"ssha256			1411 (LDAP {SSHA256})\n" +
-		"sha256saltpass		1420\n" +
-		"sha256utf16passsalt	1430\n" +
-		"sha256utf16saltpass	1440\n" +
-		"hmacsha256pass		1450\n" +
-		"hmacsha256salt		1460\n" +
-		"sha256utf16le		1470\n" +
-		"20800			(sha256(md5($pass)))\n" +
-		"35900			(sha256(sha1($pass)))\n" +
-		"sha384			10800\n" +
-		"sha384passsalt		10810\n" +
-		"sha384saltpass		10820\n" +
-		"sha384utf16passsalt	10830\n" +
-		"sha384utf16saltpass	10840\n" +
-		"sha384utf16le		10870\n" +
-		"sha512			1700\n" +
-		"sha512d			21000 (SHA512(SHA512_bin($pass)))\n" +
-		"sha512passsalt		1710\n" +
-		"ssha512			1711 (LDAP {SSHA512})\n" +
-		"sha512saltpass		1720\n" +
-		"sha512utf16passsalt	1730\n" +
-		"sha512utf16saltpass	1740\n" +
-		"hmacsha512pass		1750\n" +
-		"hmacsha512salt		1760\n" +
-		"sha512utf16le		1770\n" +
+		"sha224\t\t\t1300\n" +
+		"sha224passsalt\t\t1310, 40009\n" +
+		"sha224saltpass\t\t1320, 40010\n" +
+		"34400, 40076\t\t(sha224(sha224($pass)))\n" +
+		"34500, 40077\t\t(sha224(sha1($pass)))\n" +
+		"sha256\t\t\t1400\n" +
+		"sha256d\t\t\t21400 (SHA256(SHA256_bin($pass)))\n" +
+		"sha256passsalt\t\t1410\n" +
+		"ssha256\t\t\t1411 (LDAP {SSHA256})\n" +
+		"sha256saltpass\t\t1420\n" +
+		"sha256utf16passsalt\t1430\n" +
+		"sha256utf16saltpass\t1440\n" +
+		"hmacsha256pass\t\t1450\n" +
+		"hmacsha256salt\t\t1460\n" +
+		"sha256utf16le\t\t1470\n" +
+		"20800\t\t\t(sha256(md5($pass)))\n" +
+		"sha256sha1\t\t(sha256(sha1($pass)))\n" +
+		"sha384\t\t\t10800\n" +
+		"sha384passsalt\t\t10810\n" +
+		"sha384saltpass\t\t10820\n" +
+		"sha384utf16passsalt\t10830\n" +
+		"sha384utf16saltpass\t10840\n" +
+		"sha384utf16le\t\t10870\n" +
+		"sha512\t\t\t1700\n" +
+		"sha512d\t\t\t21000 (SHA512(SHA512_bin($pass)))\n" +
+		"sha512passsalt\t\t1710\n" +
+		"ssha512\t\t\t1711 (LDAP {SSHA512})\n" +
+		"sha512saltpass\t\t1720\n" +
+		"sha512utf16passsalt\t1730\n" +
+		"sha512utf16saltpass\t1740\n" +
+		"hmacsha512pass\t\t1750\n" +
+		"hmacsha512salt\t\t1760\n" +
+		"sha512utf16le\t\t1770\n" +
 		"sha512224\n" +
 		"sha512256\n" +
 		"\n" +
-		"sha3224			17300\n" +
-		"sha3256			17400\n" +
-		"sha3384			17500\n" +
-		"sha3512			17600\n" +
-		"shake128-256		(SHAKE128, 256-bit output)\n" +
-		"shake256-512		(SHAKE256, 512-bit output)\n" +
+		"sha3224\t\t\t17300\n" +
+		"sha3256\t\t\t17400\n" +
+		"sha3384\t\t\t17500\n" +
+		"sha3512\t\t\t17600\n" +
+		"shake128-256\t\t(SHAKE128, 256-bit output)\n" +
+		"shake256-512\t\t(SHAKE256, 512-bit output)\n" +
 		"\n" +
-		"keccak224		17700\n" +
-		"keccak256		17800\n" +
-		"keccak384		17900\n" +
-		"keccak512		18000\n" +
+		"keccak224\t\t17700\n" +
+		"keccak256\t\t17800\n" +
+		"keccak384\t\t17900\n" +
+		"keccak512\t\t18000\n" +
 		"\n" +
 		"blake2s256\n" +
-		"31000			(BLAKE2s-256 $BLAKE2$ format)\n" +
-		"hmacblake2spass		33300\n" +
+		"31000\t\t\t(BLAKE2s-256 $BLAKE2$ format)\n" +
+		"hmacblake2spass\t\t33300, 40072\n" +
 		"blake2b256\n" +
-		"34800			(BLAKE2b-256 $BLAKE2$ format)\n" +
-		"blake2b256passsalt	34810\n" +
-		"blake2b256saltpass	34820\n" +
+		"34800\t\t\t(BLAKE2b-256 $BLAKE2$ format)\n" +
+		"blake2b256passsalt\t34810\n" +
+		"blake2b256saltpass\t34820\n" +
 		"blake2b384\n" +
 		"blake2b512\n" +
-		"600			(BLAKE2b-512 $BLAKE2$ format)\n" +
-		"blake2b512passsalt	610\n" +
-		"blake2b512saltpass	620\n" +
+		"600\t\t\t(BLAKE2b-512 $BLAKE2$ format)\n" +
+		"blake2b512passsalt\t610\n" +
+		"blake2b512saltpass\t620\n" +
 		"\n" +
-		"ntlm			1000 (Windows NT)\n" +
-		"mysql323		200 (legacy MySQL 3.23)\n" +
-		"mysql4/mysql5		300\n" +
-		"ripemd160		6000\n" +
-		"hash160			(RIPEMD160(SHA256_bin($pass)))\n" +
-		"hmacripemd160pass	6050\n" +
-		"hmacripemd160salt	6060\n" +
+		"ntlm\t\t\t1000 (Windows NT)\n" +
+		"mysql323\t\t200 (legacy MySQL 3.23)\n" +
+		"mysql4/mysql5\t\t300\n" +
+		"ripemd160\t\t6000\n" +
+		"hash160\t\t\t(RIPEMD160(SHA256_bin($pass)))\n" +
+		"hmacripemd160pass\t6050, 40013\n" +
+		"hmacripemd160salt\t6060, 40014\n" +
 		"\n" +
-		"streebog256		11700\n" +
-		"hmacstreebog256pass	11750\n" +
-		"hmacstreebog256salt	11760\n" +
-		"streebog512		11800\n" +
-		"sm3			31100\n" +
-		"hmacstreebog512pass	11850\n" +
-		"hmacstreebog512salt	11860\n" +
+		"streebog256\t\t11700\n" +
+		"hmacstreebog256pass\t11750, 40027\n" +
+		"hmacstreebog256salt\t11760, 40028\n" +
+		"streebog512\t\t11800\n" +
+		"sm3\t\t\t31100\n" +
+		"hmacstreebog512pass\t11850, 40029\n" +
+		"hmacstreebog512salt\t11860, 40030\n" +
 		"\n" +
-		"argon2id		34000\n" +
-		"bcrypt			3200\n" +
-		"bcryptmd5		25600\n" +
-		"bcryptsha1		25800\n" +
-		"bcryptsha512		28400\n" +
-		"bcryptsha256		30600\n" +
-		"wpbcrypt		35500 (WordPress bcrypt-HMAC-SHA384)\n" +
-		"md5crypt		500 (Linux shadow $1$)\n" +
-		"sha1crypt		15100 (NetBSD/Juniper SHA1 crypt)\n" +
-		"sha256crypt		7400 (Linux shadow $5$)\n" +
-		"sha512crypt		1800 (Linux shadow $6$)\n" +
-		"sm3crypt		35100 (Unix $sm3$)\n" +
-		"phpass/phpbb3		400 ($P$ / $H$)\n" +
-		"scrypt			8900\n" +
-		"pbkdf2sha256		10900\n" +
-		"pbkdf2md5		11900\n" +
-		"pbkdf2sha1		12000\n" +
-		"pbkdf2sha512		12100\n" +
-		"yescrypt		(Linux shadow $y$)\n" +
-		"gostyescrypt		(Linux shadow $gy$)\n" +
-		"cmiyc			(KoreLogic CMIYC 2026 contest algorithm)"
+		"argon2id\t\t34000\n" +
+		"bcrypt\t\t\t3200\n" +
+		"bcryptmd5\t\t25600\n" +
+		"bcryptsha1\t\t25800\n" +
+		"bcryptsha512\t\t28400\n" +
+		"bcryptsha256\t\t30600\n" +
+		"wpbcrypt\t\t35500 (WordPress bcrypt-HMAC-SHA384)\n" +
+		"md5crypt\t\t500 (Linux shadow $1$)\n" +
+		"sha1crypt\t\t15100, 40038 (NetBSD/Juniper SHA1 crypt)\n" +
+		"sha256crypt\t\t7400 (Linux shadow $5$)\n" +
+		"sha512crypt\t\t1800 (Linux shadow $6$)\n" +
+		"sm3crypt\t\t35100 (Unix $sm3$)\n" +
+		"phpass/phpbb3\t\t400 ($P$ / $H$)\n" +
+		"scrypt\t\t\t8900\n" +
+		"pbkdf2sha256\t\t10900, 40024\n" +
+		"pbkdf2md5\t\t11900, 40031\n" +
+		"pbkdf2sha1\t\t12000, 40032\n" +
+		"pbkdf2sha512\t\t12100, 40034\n" +
+		"yescrypt\t\t36100 (Linux shadow $y$)\n" +
+		"gostyescrypt\t\t36200 (Linux shadow $gy$)\n" +
+		"cmiyc\t\t\t(KoreLogic CMIYC 2026 contest algorithm)"
 	fmt.Fprintln(os.Stderr, str)
 	os.Exit(0)
 }
@@ -264,7 +268,7 @@ var (
 	cryptBase64 = []byte("./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
 )
 
-// pbkdf2 iteration count from -i for 10900-12100, default 1000
+// PBKDF2 iteration count from -i, default 1000
 var pbkdf2IterCount = 1000
 
 // set during -m probe so heavy modes return without hashing
@@ -272,7 +276,7 @@ var modeProbe bool
 
 func isPBKDF2Mode(m string) bool {
 	switch m {
-	case "10900", "pbkdf2sha256", "pbkdf2-sha256", "11900", "pbkdf2md5", "pbkdf2-md5", "12000", "pbkdf2sha1", "pbkdf2-sha1", "12100", "pbkdf2sha512", "pbkdf2-sha512":
+	case "10900", "40024", "pbkdf2sha256", "pbkdf2-sha256", "11900", "40031", "pbkdf2md5", "pbkdf2-md5", "12000", "40032", "pbkdf2sha1", "pbkdf2-sha1", "12100", "40034", "pbkdf2sha512", "pbkdf2-sha512":
 		return true
 	default:
 		return false
@@ -1566,10 +1570,10 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 			return "", true
 		}
 		switch hashFunc {
-		case "argon2id", "34000", "yescrypt", "gostyescrypt", "gost-yescrypt",
+		case "argon2id", "34000", "36100", "yescrypt", "36200", "gostyescrypt", "gost-yescrypt",
 			"8900", "scrypt",
-			"10900", "pbkdf2sha256", "pbkdf2-sha256", "11900", "pbkdf2md5", "pbkdf2-md5", "12000", "pbkdf2sha1", "pbkdf2-sha1", "12100", "pbkdf2sha512", "pbkdf2-sha512",
-			"md5crypt", "500", "sha1crypt", "15100", "sha256crypt", "7400", "sha512crypt", "1800", "sm3crypt", "35100", "cmiyc",
+			"10900", "40024", "pbkdf2sha256", "pbkdf2-sha256", "11900", "40031", "pbkdf2md5", "pbkdf2-md5", "12000", "40032", "pbkdf2sha1", "pbkdf2-sha1", "12100", "40034", "pbkdf2sha512", "pbkdf2-sha512",
+			"md5crypt", "500", "sha1crypt", "15100", "40038", "sha256crypt", "7400", "sha512crypt", "1800", "sm3crypt", "35100", "cmiyc",
 			"phpass", "phpbb3", "400":
 			return "", true
 		}
@@ -1786,7 +1790,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 	// MD6
 
 	// md6-128
-	case "md6-128", "md6128":
+	case "40168", "md6-128", "md6128":
 		h := md6.Sum(128, data)
 		return hex.EncodeToString(h), true
 
@@ -1806,7 +1810,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return hex.EncodeToString(h), true
 
 	// md6-512
-	case "md6-512", "md6512":
+	case "40170", "md6-512", "md6512":
 		h := md6.Sum512(data)
 		return hex.EncodeToString(h[:]), true
 
@@ -1892,14 +1896,14 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return string(outer[:]), true
 
 	// -m 18500 sha1(md5(md5($pass)))
-	case "18500":
+	case "18500", "40039":
 		inner := md5HexBytes(data)
 		middle := md5HexBytes(inner[:])
 		outer := sha1HexBytes(middle[:])
 		return string(outer[:]), true
 
-	// -m 18501 sha1(md5(sha1($pass)))
-	case "18501":
+	// sha1md5sha1: sha1(md5(sha1($pass)))
+	case "sha1md5sha1":
 		inner := sha1HexBytes(data)
 		middle := md5HexBytes(inner[:])
 		outer := sha1HexBytes(middle[:])
@@ -1914,14 +1918,14 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return hex.EncodeToString(h.Sum(nil)), true
 
 	// -m 1310 sha224(pass.salt), -m 1320 sha224(salt.pass)
-	case "1310", "sha224passsalt", "1320", "sha224saltpass":
+	case "1310", "40009", "sha224passsalt", "1320", "40010", "sha224saltpass":
 		var saltBuf [16]byte
 		if !fillSaltHex8(saltBuf[:]) {
 			return "", true
 		}
 		salt := saltBuf[:]
 		h := sha256.New224()
-		if hashFunc == "1320" || hashFunc == "sha224saltpass" {
+		if hashFunc == "1320" || hashFunc == "40010" || hashFunc == "sha224saltpass" {
 			h.Write(salt) // salt first
 			h.Write(data) // then pass
 		} else {
@@ -1937,13 +1941,13 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return string(out), true
 
 	// -m 34400 sha224(sha224($pass))
-	case "34400":
+	case "34400", "40076":
 		inner := sha224HexBytes(data)
 		outer := sha224HexBytes(inner[:])
 		return string(outer[:]), true
 
 	// -m 34500 sha224(sha1($pass))
-	case "34500":
+	case "34500", "40077":
 		inner := sha1HexBytes(data)
 		outer := sha224HexBytes(inner[:])
 		return string(outer[:]), true
@@ -1965,8 +1969,8 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		outer := sha256HexBytes(inner[:])
 		return string(outer[:]), true
 
-	// -m 35900 sha256(sha1($pass))
-	case "35900":
+	// sha256sha1: sha256(sha1($pass))
+	case "sha256sha1":
 		inner := sha1HexBytes(data)
 		outer := sha256HexBytes(inner[:])
 		return string(outer[:]), true
@@ -2298,14 +2302,14 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		}
 		return hexMACLineDigest(m, salt), true
 
-	case "6050", "hmacripemd160pass", "hmac-ripemd160-pass", "6060", "hmacripemd160salt", "hmac-ripemd160-salt":
+	case "6050", "40013", "hmacripemd160pass", "hmac-ripemd160-pass", "6060", "40014", "hmacripemd160salt", "hmac-ripemd160-salt":
 		var saltBuf [16]byte
 		if !fillSaltHex8(saltBuf[:]) {
 			return "", true
 		}
 		salt := saltBuf[:]
 		var m []byte
-		if hashFunc == "6050" || hashFunc == "hmacripemd160pass" || hashFunc == "hmac-ripemd160-pass" {
+		if hashFunc == "6050" || hashFunc == "40013" || hashFunc == "hmacripemd160pass" || hashFunc == "hmac-ripemd160-pass" {
 			h := hmac.New(ripemd160.New, data)
 			h.Write(salt)
 			m = h.Sum(nil)
@@ -2316,14 +2320,14 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		}
 		return hexMACLineDigest(m, salt), true
 
-	case "11750", "hmacstreebog256pass", "hmac-streebog256-pass", "11760", "hmacstreebog256salt", "hmac-streebog256-salt":
+	case "11750", "40027", "hmacstreebog256pass", "hmac-streebog256-pass", "11760", "40028", "hmacstreebog256salt", "hmac-streebog256-salt":
 		var saltBuf [16]byte
 		if !fillSaltHex8(saltBuf[:]) {
 			return "", true
 		}
 		salt := saltBuf[:]
 		var m []byte
-		if hashFunc == "11750" || hashFunc == "hmacstreebog256pass" || hashFunc == "hmac-streebog256-pass" {
+		if hashFunc == "11750" || hashFunc == "40027" || hashFunc == "hmacstreebog256pass" || hashFunc == "hmac-streebog256-pass" {
 			h := hmac.New(streebog.New256, data)
 			h.Write(salt)
 			m = h.Sum(nil)
@@ -2335,14 +2339,14 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		reverseBytes(m)
 		return hexMACLineDigest(m, salt), true
 
-	case "11850", "hmacstreebog512pass", "hmac-streebog512-pass", "11860", "hmacstreebog512salt", "hmac-streebog512-salt":
+	case "11850", "40029", "hmacstreebog512pass", "hmac-streebog512-pass", "11860", "40030", "hmacstreebog512salt", "hmac-streebog512-salt":
 		var saltBuf [16]byte
 		if !fillSaltHex8(saltBuf[:]) {
 			return "", true
 		}
 		salt := saltBuf[:]
 		var m []byte
-		if hashFunc == "11850" || hashFunc == "hmacstreebog512pass" || hashFunc == "hmac-streebog512-pass" {
+		if hashFunc == "11850" || hashFunc == "40029" || hashFunc == "hmacstreebog512pass" || hashFunc == "hmac-streebog512-pass" {
 			h := hmac.New(streebog.New512, data)
 			h.Write(salt)
 			m = h.Sum(nil)
@@ -2450,7 +2454,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return string(buf), true
 
 	// hashcat -m 33300 HMAC-BLAKE2s (key = $pass)
-	case "33300", "hmacblake2spass", "hmac-blake2s-pass":
+	case "33300", "40072", "hmacblake2spass", "hmac-blake2s-pass":
 		var saltBuf [16]byte
 		if !fillSaltHex8(saltBuf[:]) {
 			return "", true
@@ -2528,7 +2532,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 	// Crypt / KDF
 
 	// PBKDF2-HMAC-SHA256 -m 10900
-	case "10900", "pbkdf2sha256", "pbkdf2-sha256":
+	case "10900", "40024", "pbkdf2sha256", "pbkdf2-sha256":
 		var salt [8]byte
 		if !readRand(salt[:]) {
 			return "", true
@@ -2537,7 +2541,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return fmt.Sprintf("sha256:%d:%s:%s", pbkdf2IterCount, base64.StdEncoding.EncodeToString(salt[:]), base64.StdEncoding.EncodeToString(dk)), true
 
 	// PBKDF2-HMAC-MD5 -m 11900
-	case "11900", "pbkdf2md5", "pbkdf2-md5":
+	case "11900", "40031", "pbkdf2md5", "pbkdf2-md5":
 		var salt [8]byte
 		if !readRand(salt[:]) {
 			return "", true
@@ -2546,7 +2550,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return fmt.Sprintf("md5:%d:%s:%s", pbkdf2IterCount, base64.StdEncoding.EncodeToString(salt[:]), base64.StdEncoding.EncodeToString(dk)), true
 
 	// PBKDF2-HMAC-SHA1 -m 12000
-	case "12000", "pbkdf2sha1", "pbkdf2-sha1":
+	case "12000", "40032", "pbkdf2sha1", "pbkdf2-sha1":
 		var salt [8]byte
 		if !readRand(salt[:]) {
 			return "", true
@@ -2555,7 +2559,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return fmt.Sprintf("sha1:%d:%s:%s", pbkdf2IterCount, base64.StdEncoding.EncodeToString(salt[:]), base64.StdEncoding.EncodeToString(dk)), true
 
 	// PBKDF2-HMAC-SHA512 -m 12100
-	case "12100", "pbkdf2sha512", "pbkdf2-sha512":
+	case "12100", "40034", "pbkdf2sha512", "pbkdf2-sha512":
 		var salt [8]byte
 		if !readRand(salt[:]) {
 			return "", true
@@ -2626,7 +2630,7 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return md5crypt(data), true
 
 	// sha1crypt -m 15100
-	case "sha1crypt", "15100":
+	case "15100", "40038", "sha1crypt":
 		return sha1crypt(data, nil), true
 
 	// sm3crypt -m 35100
@@ -2656,11 +2660,11 @@ func hashBytesDispatch(hashFunc string, data []byte, cost int) (string, bool) {
 		return phpassMD5(data, hashFunc, 11, nil), true
 
 	// yescrypt
-	case "yescrypt":
+	case "36100", "yescrypt":
 		return yescryptHash(data), true
 
 	// gost-yescrypt
-	case "gostyescrypt", "gost-yescrypt":
+	case "36200", "gostyescrypt", "gost-yescrypt":
 		return gostYescryptHash(data), true
 
 	default:
@@ -2710,14 +2714,14 @@ func startProc(hashFunc string, inputFile string, outputPath string, hashPlainOu
 		bufFixed := map[string]bool{
 			"phpass": true, "phpbb3": true, "400": true,
 			"md5crypt": true, "500": true,
-			"sha1crypt": true, "15100": true,
+			"sha1crypt": true, "15100": true, "40038": true,
 			"sm3crypt": true, "35100": true,
 			"sha256crypt": true, "7400": true,
 			"sha512crypt": true, "1800": true,
-			"10900": true, "pbkdf2sha256": true, "pbkdf2-sha256": true,
-			"11900": true, "pbkdf2md5": true, "pbkdf2-md5": true,
-			"12000": true, "pbkdf2sha1": true, "pbkdf2-sha1": true,
-			"12100": true, "pbkdf2sha512": true, "pbkdf2-sha512": true,
+			"10900": true, "40024": true, "pbkdf2sha256": true, "pbkdf2-sha256": true,
+			"11900": true, "40031": true, "pbkdf2md5": true, "pbkdf2-md5": true,
+			"12000": true, "40032": true, "pbkdf2sha1": true, "pbkdf2-sha1": true,
+			"12100": true, "40034": true, "pbkdf2sha512": true, "pbkdf2-sha512": true,
 		}
 		if bufFixed[hashFunc] {
 			readBufferSize = numGoroutines + 16*32
@@ -2733,7 +2737,7 @@ func startProc(hashFunc string, inputFile string, outputPath string, hashPlainOu
 	{
 		bufSlow := map[string]bool{
 			"argon2id": true, "34000": true,
-			"yescrypt": true, "gostyescrypt": true, "gost-yescrypt": true,
+			"36100": true, "yescrypt": true, "36200": true, "gostyescrypt": true, "gost-yescrypt": true,
 			"cmiyc": true,
 			"8900":  true, "scrypt": true,
 		}
@@ -2933,7 +2937,7 @@ func main() {
 	benchmark := flag.Bool("b", false, "Benchmark mode (disables output)")
 	threads := flag.Int("t", 0, "Number of CPU threads to use")
 	costFlag := flag.Int("cost", 10, "Bcrypt cost (4-31)")
-	iterFlag := flag.Int("i", 0, "PBKDF2 iteration count (modes 10900, 11900, 12000, 12100)")
+	iterFlag := flag.Int("i", 0, "PBKDF2 iteration count (all PBKDF2 modes)")
 	version := flag.Bool("version", false, "Program version:")
 	cyclone := flag.Bool("cyclone", false, "hashgen")
 	help := flag.Bool("help", false, "Prints help:")
@@ -2974,7 +2978,7 @@ func main() {
 	}
 	if *iterFlag > 0 {
 		if !isPBKDF2Mode(*hashFunc) {
-			log.Fatalf("Error: -i is only valid with PBKDF2 modes (10900, 11900, 12000, 12100)")
+			log.Fatalf("Error: -i is only valid with PBKDF2 modes")
 		}
 		pbkdf2IterCount = *iterFlag
 	}

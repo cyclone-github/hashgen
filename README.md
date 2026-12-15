@@ -96,11 +96,11 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | 32800 | (md5(sha1(md5($pass)))) |
 | | |
 | **`MD6`** | |
-| md6128 | |
+| md6128 | 40168 |
 | md6224 | |
 | md6256 | 34600 |
 | md6384 | |
-| md6512 | |
+| md6512 | 40170 |
 | | |
 | **`SHA1`** | |
 | sha1 | 100 |
@@ -115,15 +115,15 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | sha1utf16le | 170 |
 | sha1sha1 | 4500 |
 | 4700 | (sha1(md5($pass))) |
-| 18500 | (sha1(md5(md5($pass)))) |
-| 18501 | (sha1(md5(sha1($pass)))) |
+| 18500, 40039 | (sha1(md5(md5($pass)))) |
+| sha1md5sha1 | (sha1(md5(sha1($pass)))) |
 | | |
 | **`SHA2`** | |
 | sha224 | 1300 |
-| sha224passsalt | 1310 |
-| sha224saltpass | 1320 |
-| 34400 | (sha224(sha224($pass))) |
-| 34500 | (sha224(sha1($pass))) |
+| sha224passsalt | 1310, 40009 |
+| sha224saltpass | 1320, 40010 |
+| 34400, 40076 | (sha224(sha224($pass))) |
+| 34500, 40077 | (sha224(sha1($pass))) |
 | sha256 | 1400 |
 | sha256passsalt | 1410 |
 | ssha256 | 1411 (LDAP {SSHA256}) |
@@ -135,7 +135,7 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | sha256utf16le | 1470 |
 | sha256d | 21400 |
 | 20800 | (sha256(md5($pass))) |
-| 35900 | (sha256(sha1($pass))) |
+| sha256sha1 | (sha256(sha1($pass))) |
 | sha384 | 10800 |
 | sha384passsalt | 10810 |
 | sha384saltpass | 10820 |
@@ -172,7 +172,7 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | **`BLAKE2`** | |
 | blake2s256 | |
 | 31000 | (BLAKE2s-256 $BLAKE2$ format) |
-| hmacblake2spass | 33300 |
+| hmacblake2spass | 33300, 40072 |
 | blake2b256 | |
 | 34800 | (BLAKE2b-256 $BLAKE2$ format) |
 | blake2b256passsalt | 34810 |
@@ -190,16 +190,16 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | ripemd160 | 6000 |
 | hash160 | (RIPEMD160(SHA256($pass))) |
 | sm3 | 31100 |
-| hmacripemd160pass | 6050 |
-| hmacripemd160salt | 6060 |
+| hmacripemd160pass | 6050, 40013 |
+| hmacripemd160salt | 6060, 40014 |
 | | |
 | **`Streebog / GOST R 34.11-2012`** | |
 | streebog256 | 11700 |
-| hmacstreebog256pass | 11750 |
-| hmacstreebog256salt | 11760 |
+| hmacstreebog256pass | 11750, 40027 |
+| hmacstreebog256salt | 11760, 40028 |
 | streebog512 | 11800 |
-| hmacstreebog512pass | 11850 |
-| hmacstreebog512salt | 11860 |
+| hmacstreebog512pass | 11850, 40029 |
+| hmacstreebog512salt | 11860, 40030 |
 | | |
 | **`Crypt / KDF`** | |
 | argon2id | 34000 |
@@ -210,18 +210,18 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | bcryptsha256 | 30600 |
 | wpbcrypt | 35500 (WordPress bcrypt-HMAC-SHA384) |
 | md5crypt | 500 (Linux shadow $1$) |
-| sha1crypt | 15100 (NetBSD/Juniper SHA1 crypt) |
+| sha1crypt | 15100, 40038 (NetBSD/Juniper SHA1 crypt) |
 | sha256crypt | 7400 (Linux shadow $5$) |
 | sha512crypt | 1800 (Linux shadow $6$) |
 | sm3crypt | 35100 (Unix $sm3$) |
 | phpass/phpbb3 | 400 ($P$ / $H$) |
 | scrypt | 8900 |
-| pbkdf2sha256 | 10900 |
-| pbkdf2md5 | 11900 |
-| pbkdf2sha1 | 12000 |
-| pbkdf2sha512 | 12100 |
-| yescrypt | (Linux shadow $y$) |
-| gostyescrypt | (Linux shadow $gy$) |
+| pbkdf2sha256 | 10900, 40024 |
+| pbkdf2md5 | 11900, 40031 |
+| pbkdf2sha1 | 12000, 40032 |
+| pbkdf2sha512 | 12100, 40034 |
+| yescrypt | 36100 (Linux shadow $y$) |
+| gostyescrypt | 36200 (Linux shadow $gy$) |
 | cmiyc | (KoreLogic CMIYC 2026 contest algorithm) |
 
 ### Benchmarks:
