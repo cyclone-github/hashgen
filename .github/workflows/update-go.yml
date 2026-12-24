@@ -1,0 +1,80 @@
+name: Update Go version
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-go
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          check-latest: true
+      - name: Check Go version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(awk '$1 == "go" {print $2; exit}' go.mod)
+          latest=$(go env GOVERSION)
+          latest=${latest#go}
+          if [[ ! "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [[ ! "$current" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Unexpected Go version: current=$current latest=$latest"
+            exit 1
+          fi
+          target="${latest%.*}.0"
+          echo "Current minimum: $current"
+          echo "Latest stable:   $latest"
+          echo "Target minimum:  $target"
+          if [[ "$(printf '%s\n' "$target" "$current" | sort -V | tail -n1)" == "$current" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          go mod edit -go="$target"
+          go mod tidy
+          target=$(awk '$1 == "go" {print $2; exit}' go.mod)
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+      - name: Validate update
+        if: steps.version.outputs.changed == 'true'
+        run: |
+          go mod verify
+          go mod tidy -diff
+          go build ./...
+          go test -race ./...
+          go vet ./...
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: Create pull request
+        if: steps.version.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automated/go-version
+          delete-branch: true
+          commit-message: "chore(go): update to Go ${{ steps.version.outputs.target }}"
+          title: "chore(go): update to Go ${{ steps.version.outputs.target }}"
+          body: |
+            Update the minimum Go version to the latest stable Go release series.
+
+            Build, tests, dependency verification, static analysis and vulnerability checks passed.
+          add-paths: |
+            go.mod
+            go.sum
