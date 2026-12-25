@@ -62,6 +62,19 @@ jobs:
           go vet ./...
           go install golang.org/x/vuln/cmd/govulncheck@latest
           "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: Determine module files
+        if: steps.version.outputs.changed == 'true'
+        id: module-files
+        shell: bash
+        run: |
+          {
+            echo 'paths<<EOF'
+            echo 'go.mod'
+            if [[ -f go.sum ]] || git ls-files --error-unmatch go.sum >/dev/null 2>&1; then
+              echo 'go.sum'
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: Create pull request
         if: steps.version.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8
@@ -75,6 +88,4 @@ jobs:
             Update the minimum Go version to the latest stable Go release series.
 
             Build, tests, dependency verification, static analysis and vulnerability checks passed.
-          add-paths: |
-            go.mod
-            go.sum
+          add-paths: ${{ steps.module-files.outputs.paths }}
