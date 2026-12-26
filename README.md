@@ -1,16 +1,16 @@
+
 [![Readme Card](https://github-readme-stats-fast.vercel.app/api/pin/?username=cyclone-github&repo=hashgen&theme=gruvbox)](https://github.com/cyclone-github/hashgen/)
 
 [![GitHub issues](https://img.shields.io/github/issues/cyclone-github/hashgen.svg)](https://github.com/cyclone-github/hashgen/issues)
 [![License](https://img.shields.io/github/license/cyclone-github/hashgen.svg)](LICENSE)
 [![GitHub release](https://img.shields.io/github/release/cyclone-github/hashgen.svg)](https://github.com/cyclone-github/hashgen/releases)
 [![Go Reference](https://pkg.go.dev/badge/github.com/cyclone-github/hashgen.svg)](https://pkg.go.dev/github.com/cyclone-github/hashgen)
-
-### Install latest from source code:
-```bash
-go install -trimpath -ldflags="-s -w" github.com/cyclone-github/hashgen@main
-```
+[![CI](https://github.com/cyclone-github/hashgen/actions/workflows/deps-ci.yml/badge.svg?branch=main)](https://github.com/cyclone-github/hashgen/actions/workflows/deps-ci.yml)
 
 # hashgen - Cyclone's hash generator
+
+Hashgen is a high-performance, multithreaded CLI hash generator written in Go, supporting 130+ hashing, encoding, checksum and cryptographic functions.
+
 ```
 $ hashgen -m md5 -w rockyou.txt -b
 2026/08/18 18:26:09 Starting...
@@ -19,46 +19,87 @@ $ hashgen -m md5 -w rockyou.txt -b
 2026/08/18 18:26:09 CPU Threads: 16
 2026/08/18 18:26:10 Finished processing 14344391 lines in 0.443 sec (32.346 M lines/sec)
 ```
+
 Hashgen has a top recorded hashrate of 32.346 million md5/sec on the test rig's Ryzen 7 3700X CPU. (see benchmarks) Much faster hashrates have been seen on newer / faster CPUs.
 
-Hashgen is a CLI hash generator written in Go and can be cross-compiled for Linux, Raspberry Pi, Windows & Mac, although testing and compiling is mainly done on Debian 12 Linux.
+Hashgen can be cross-compiled for Linux, Raspberry Pi, Windows & Mac, although testing and compiling is mainly done on Debian Linux.
 
-To use hashgen, type your mode, wordlist input & hash output files with a simple command line.
+To use hashgen, simply specify your hash mode, wordlist input and optional output file.
+
+
+## Installation
+
+Hashgen can be downloaded as a ready-to-use executable or compiled from source code using Go.
+
+### Option 1: Download the latest release (recommended for most users)
+
+Download: https://github.com/cyclone-github/hashgen/releases/latest
+
+### Option 2: Install the latest stable release using Go
+
+If you have Go installed, the following command will automatically download, compile and install the latest stable release of hashgen.
+
+```bash
+go install -trimpath -ldflags="-s -w" github.com/cyclone-github/hashgen@latest
+```
+
+### Option 3: Install the latest development version using Go
+
+If you want the newest features and improvements before they are officially released, use the following command to download, compile and install hashgen directly from the repository's main branch.
+
+```bash
+go install -trimpath -ldflags="-s -w" github.com/cyclone-github/hashgen@main
+```
 
 ### Features:
+
+- High-performance, multithreaded CPU hash generation
 - Maintains original input order [PR 10](https://github.com/cyclone-github/hashgen/pull/10)
 - Supports 130+ modes/functions (see list below)
+- Supports hashcat-compatible hash modes and named aliases
 - Encode / decode base64, base58, base32
 - Hex / dehex wordlists
 - Supports ASCII, UTF-8 and $HEX[] input
 - Supports UTF-8 (default) or $HEX[] output
-- Supports multiple salted modes
-- Also supports HMAC, KDF, scrypt, bcrypt, Linux shadow modes, checksums, morsecode, etc
+- Supports multiple salted modes with automatic salt generation
+- Supports HMAC, KDF, scrypt, bcrypt, Linux shadow modes, checksums, Morse code, etc
+- Supports configurable CPU threads, bcrypt cost and PBKDF2 iterations
+- Supports stdin / stdout for piping into other CLI tools
+- Supports hash:plain output
+- Built-in benchmark mode
 
-| Usage Examples | Command Line |
+### Usage Examples:
+
+| Usage | Command Line |
 |-----------|-----------|
-| read wordlist.txt, hash to md5 and write to output.txt | ./hashgen -m md5 -w wordlist.txt -o output.txt |
-| pipe wordlist into hashgen and write to stdout | cat wordlist.txt \| ./hashgen -m md5 |
-| decode $HEX[] wordlist to plaintext | ./hashgen -m plaintext -w hex_wordlist.txt |
-| convert wordlist to $HEX[] | ./hashgen -m hex -w wordlist.txt |
-| output hash:plain | ./hashgen -m md5 -w wordlist.txt -hashplain |
-| benchmark md5 | ./hashgen -m md5 -w wordlist.txt -b |
+| Read wordlist.txt, hash to MD5 and write to output.txt | `hashgen -m md5 -w wordlist.txt -o output.txt` |
+| Pipe wordlist into hashgen and write to stdout | `cat wordlist.txt \| hashgen -m md5` |
+| Generate hashes using hashcat mode 1000 (NTLM) | `hashgen -m 1000 -w wordlist.txt` |
+| Decode $HEX[] wordlist to plaintext | `hashgen -m plaintext -w hex_wordlist.txt` |
+| Convert wordlist to $HEX[] | `hashgen -m hex -w wordlist.txt` |
+| Output hash:plain | `hashgen -m md5 -w wordlist.txt -hashplain` |
+| Generate bcrypt hashes with cost 12 | `hashgen -m bcrypt -w wordlist.txt -cost 12` |
+| Generate PBKDF2-SHA256 hashes with 100,000 iterations | `hashgen -m pbkdf2sha256 -w wordlist.txt -i 100000` |
+| Generate hashes using 8 CPU threads | `hashgen -m sha256 -w wordlist.txt -t 8` |
+| Benchmark MD5 | `hashgen -m md5 -w wordlist.txt -b` |
 
 ### Supported Options:
-| Flag: | Description: |
+
+| Flag | Description |
 |-----------|-----------|
-| -m  | {mode} |
-| -w  | {wordlist input} |
-| -t  | {cpu threads} |
-| -o  | {wordlist output} |
-| -b  | {benchmark mode} |
-| -i  | {iterations - PBKDF2} |
-| -cost  | {bcrypt} |
-| -hashplain  | {generates hash:plain pairs} |
-| -help  | {help menu} |
-| -version  | {version info} |
+| -m | Hash mode / function (named mode or supported hashcat mode number) |
+| -w | Input wordlist (defaults to stdin when omitted) |
+| -t | Number of CPU threads (default: all available CPU threads) |
+| -o | Output file (defaults to stdout when omitted) |
+| -b | Benchmark mode (disables hash output) |
+| -i | PBKDF2 iterations (default: 1000; PBKDF2 modes only) |
+| -cost | Bcrypt cost factor (default: 10; range: 4-31) |
+| -hashplain | Generates hash:plain pairs |
+| -help | Displays help menu |
+| -version | Displays version information |
 
 ### Supported Functions:
+
 | Function: | Hashcat Mode: |
 |-----------------|----------------|
 | **`Plaintext & Encoding`** | |
@@ -224,24 +265,64 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 | gostyescrypt | 36200 (Linux shadow $gy$) |
 | cmiyc | (KoreLogic CMIYC 2026 contest algorithm) |
 
+Both named modes and their corresponding supported hashcat mode numbers can be used with the `-m` flag.
+
 ### Benchmarks:
+
+To benchmark a supported mode, use the `-b` flag:
+
+```bash
+hashgen -m md5 -w rockyou.txt -b
+```
+
+Additional benchmarks:
+
 - https://github.com/cyclone-github/hashgen-testing/tree/main/benchmarks
-- In addition to hashgen (Go), I have also written hashgen in Python, PHP, C, and Rust, although Rust and C need a lot of work to unlock their full performance potential. If you speak C or Rust, I'd be curious to see how fast you can push hashgen!
-  - https://github.com/cyclone-github/hashgen-testing
+
+In addition to hashgen (Go), I have also written hashgen in Python, PHP, C and Rust, although Rust and C need a lot of work to unlock their full performance potential. If you speak C or Rust, I'd be curious to see how fast you can push hashgen. :)
+
+- https://github.com/cyclone-github/hashgen-testing
 
 ### Compile from source:
-- This assumes you have Go 1.26.2+ and Git installed
-  - `git clone https://github.com/cyclone-github/hashgen.git`  # clone repo
-  - `cd hashgen`                                               # enter project directory
-  - `go build -trimpath -ldflags="-s -w" -o hashgen .`          # compile stripped binary in current directory
-  - `go install -trimpath -ldflags="-s -w" .`                   # compile and install to $GOBIN or $GOPATH/bin
-- Compile from source code how-to:
-  - https://github.com/cyclone-github/scripts/blob/main/intro_to_go.txt
+
+Requirements:
+
+- Git
+- Go (see [go.mod](go.mod) for the current minimum Go version)
+
+```bash
+git clone https://github.com/cyclone-github/hashgen.git
+cd hashgen
+go build -trimpath -ldflags="-s -w" -o hashgen .
+```
+
+To compile and install hashgen to `$GOBIN` or `$GOPATH/bin`:
+
+```bash
+go install -trimpath -ldflags="-s -w" .
+```
+
+Compile from source code how-to:
+
+- https://github.com/cyclone-github/scripts/blob/main/intro_to_go.txt
 
 ### Changelog:
+
 - https://github.com/cyclone-github/hashgen/blob/main/CHANGELOG.md
 
+### Related Projects:
+
+- [base58](https://github.com/cyclone-github/base58) - Lightweight, high-performance Base58 implementation in pure Go
+- [md6](https://github.com/cyclone-github/md6) - Pure Go implementation of the MD6 hash algorithm
+- [spider](https://github.com/cyclone-github/spider) - High-performance web crawler and local wordlist processor
+- [pcfg-go](https://github.com/cyclone-github/pcfg-go) - High-performance PCFG password generator and trainer written in pure Go
+- [wordlist](https://github.com/cyclone-github/wordlist) - Collection of password recovery wordlists
+- [yescrypt_crack](https://github.com/cyclone-github/yescrypt_crack) - Yescrypt hash cracker with CPU and OpenCL GPU support
+- [argon_cracker](https://github.com/cyclone-github/argon_cracker) - Argon2id hash cracker
+- [hashgen-testing](https://github.com/cyclone-github/hashgen-testing) - Experimental implementations and benchmarks of hashgen in various programming languages
+
 ### Mentions:
+
 - Go Package Documentation: https://pkg.go.dev/github.com/cyclone-github/hashgen
 - hashcat wiki: https://hashcat.net/wiki/
 - hashkiller forum: https://forum.hashkiller.io/index.php?threads/cyclone-hashgen.63140/
@@ -249,13 +330,14 @@ To use hashgen, type your mode, wordlist input & hash output files with a simple
 - MajorGeeks: https://www.majorgeeks.com/files/details/hashgen.html
 - Softpedia: https://www.softpedia.com/get/System/File-Management/hashgen-go.shtml
 
-### Antivirus False Positives:
-- Several antivirus programs on VirusTotal incorrectly detect hashgen as a false positive. This issue primarily affects the Windows executable binary, but is not limited to it. If this concerns you, I recommend carefully reviewing hashgen's source code, then proceed to compile the binary yourself.
-- Uploading your compiled hashgen binaries to https://virustotal.com and leaving an upvote or a comment would be helpful.
+### License:
+
+See [LICENSE](LICENSE) for licensing information.
 
 ### Thoughts:
-- Why write hashgen? hashgen is nothing new (to me) as this project started several years ago while needing a way to quickly convert wordlists to md5 or sha1 on a Linux terminal. Several versions of hashgen have been written over the years in several languages: Python, PHP, Go, C and Rust. While the actively maintained version is hashgen (Go), which offers enhanced features and superior performance, the "hashgen-testing" repository linked below contains testing versions of hashgen in different programming languages:
+
+- Why write hashgen? Hashgen is nothing new (to me) as this project started several years ago while needing a way to quickly convert wordlists to MD5 or SHA1 on a Linux terminal. Several versions of hashgen have been written over the years in several languages: Python, PHP, Go, C and Rust. While the actively maintained version is hashgen (Go), which offers enhanced features and superior performance, the "hashgen-testing" repository linked below contains testing versions of hashgen in different programming languages:
   - https://github.com/cyclone-github/hashgen-testing
-- Why write hashgen in Go instead of xyz language? I did this to push my Go coding skills while also seeing how fast I could push Go. During early testing, I was not expecting hashgen to be all that fast, but I have been pleasantly surprised!
+- Why write hashgen in Go instead of xyz language? I did this to push my Go coding skills while also seeing how fast I could push Go.
 - When I realized hashgen (Go) was competitively fast compared to other publicly available hash generators, I decided to publish hashgen's code and binaries for others to use. I've really enjoyed this project and I hope you find it useful.
 - If you found hashgen to be helpful, please consider giving this repository a star!
